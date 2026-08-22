@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Despedida Brasil · Enero 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0A1F2B;
+    --panel:#10303D;
+    --panel-2:#163D4C;
+    --line: rgba(244,239,225,0.16);
+    --line-strong: rgba(244,239,225,0.32);
+    --paper:#F4EFE1;
+    --paper-dim:#B9C6C4;
+    --lime:#C8FF4D;
+    --pink:#FF3E7F;
+    --cyan:#46E0C6;
+    --orange:#FF6A3D;
+    --accent: var(--lime);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit;}
+  ::selection{background:var(--accent); color:var(--ink);}
+
+  /* ===== Boarding pass header ===== */
+  .pass-header{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 24px 0;
+  }
+  .pass-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 28px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    padding-bottom:18px;
+    border-bottom:1px dashed var(--line-strong);
+  }
+  .pass-meta span b{color:var(--paper); font-weight:600;}
+
+  .hero{
+    max-width:1180px;
+    margin:0 auto;
+    padding:26px 24px 34px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  .hero h1{
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:800;
+    font-size:clamp(34px, 6vw, 64px);
+    line-height:0.98;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{
+    font-style:normal;
+    color:var(--accent);
+    transition:color .25s ease;
+  }
+  .hero p{
+    margin:10px 0 0;
+    max-width:440px;
+    color:var(--paper-dim);
+    font-size:15px;
+    line-height:1.5;
+  }
+  .hero .stamp{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    border:1px solid var(--line-strong);
+    border-radius:999px;
+    padding:8px 16px;
+    color:var(--paper-dim);
+    white-space:nowrap;
+  }
+
+  /* ===== Tabs (luggage tags) ===== */
+  .tabbar{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 24px 8px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .tag-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    background:var(--panel);
+    color:var(--paper-dim);
+    border:1px solid var(--line);
+    padding:11px 18px 11px 16px;
+    border-radius:10px 4px 4px 10px;
+    cursor:pointer;
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:all .18s ease;
+  }
+  .tag-btn::before{
+    content:'';
+    width:7px;height:7px;border-radius:50%;
+    background:var(--dot, var(--paper-dim));
+    flex-shrink:0;
+  }
+  .tag-btn:hover{border-color:var(--line-strong); color:var(--paper);}
+  .tag-btn.active{
+    background:var(--dot);
+    color:var(--ink);
+    border-color:var(--dot);
+    font-weight:600;
+  }
+  .tag-btn.active::before{background:var(--ink);}
+  .tag-btn[data-tab="bc"]{--dot:var(--lime);}
+  .tag-btn[data-tab="rio"]{--dot:var(--pink);}
+  .tag-btn[data-tab="floripa"]{--dot:var(--cyan);}
+  .tag-btn[data-tab="compare"]{--dot:var(--orange);}
+  .tag-btn:focus-visible{outline:2px solid var(--paper); outline-offset:2px;}
+
+  /* ===== Panels ===== */
+  .panel{display:none; max-width:1180px; margin:0 auto; padding:18px 24px 80px;}
+  .panel.active{display:block;}
+
+  .dest-strip{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    margin:18px 0 34px;
+  }
+  .dest-strip div{
+    background:var(--panel);
+    padding:16px 18px;
+  }
+  .dest-strip .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    display:block;
+    margin-bottom:6px;
+  }
+  .dest-strip .value{
+    font-weight:600;
+    font-size:15px;
+  }
+
+  .day-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(300px, 1fr));
+    gap:18px;
+  }
+  .ticket{
+    display:flex;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .ticket-stub{
+    flex-shrink:0;
+    width:88px;
+    background:var(--panel-2);
+    border-right:2px dashed var(--line-strong);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:14px 0;
+  }
+  .ticket-stub .lbl{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    letter-spacing:.14em;
+    color:var(--paper-dim);
+    text-transform:uppercase;
+  }
+  .ticket-stub .num{
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:800;
+    font-size:30px;
+    color:var(--accent);
+    line-height:1;
+    margin-top:4px;
+  }
+  .ticket-stub .notch{
+    position:absolute;
+    width:18px;height:18px;
+    background:var(--ink);
+    border-radius:50%;
+    right:-10px;
+  }
+  .ticket-stub .notch.top{top:-9px;}
+  .ticket-stub .notch.bottom{bottom:-9px;}
+  .ticket-body{
+    padding:14px 16px;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .stop{
+    display:grid;
+    grid-template-columns:64px 1fr;
+    gap:10px;
+  }
+  .stop .time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    padding-top:2px;
+  }
+  .stop .name{
+    font-weight:600;
+    font-size:14px;
+    margin:0 0 2px;
+  }
+  .stop .blurb{
+    font-size:12.5px;
+    color:var(--paper-dim);
+    margin:0;
+    line-height:1.4;
+  }
+  .highlight .name{color:var(--accent);}
+
+  .section-title{
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:700;
+    font-size:22px;
+    margin:0 0 4px;
+  }
+  .section-sub{color:var(--paper-dim); font-size:13px; margin:0 0 18px;}
+
+  /* ===== Comparison ===== */
+  .manifest{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    margin-top:8px;
+  }
+  .manifest th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--paper-dim);
+    border-bottom:1px solid var(--line-strong);
+    padding:10px 12px;
+  }
+  .manifest td{
+    padding:14px 12px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+    line-height:1.45;
+  }
+  .manifest tr td:first-child{
+    font-family:'Bricolage Grotesque', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    white-space:nowrap;
+  }
+  .manifest tr.row-bc td:first-child{color:var(--lime);}
+  .manifest tr.row-rio td:first-child{color:var(--pink);}
+  .manifest tr.row-floripa td:first-child{color:var(--cyan);}
+
+  .final-call{
+    margin-top:44px;
+    display:flex;
+    gap:24px;
+    align-items:center;
+    flex-wrap:wrap;
+    border:1px dashed var(--line-strong);
+    border-radius:14px;
+    padding:24px;
+  }
+  .stamp-box{
+    flex-shrink:0;
+    border:3px double var(--lime);
+    color:var(--lime);
+    border-radius:10px;
+    padding:14px 20px;
+    transform:rotate(-6deg);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    font-size:13px;
+    text-align:center;
+    line-height:1.5;
+  }
+  .final-call p{margin:0; color:var(--paper-dim); font-size:14px; line-height:1.6; max-width:640px;}
+  .final-call strong{color:var(--paper);}
+
+  footer{
+    max-width:1180px;
+    margin:0 auto;
+    padding:30px 24px 50px;
+    color:var(--paper-dim);
+    font-size:12px;
+    border-top:1px dashed var(--line-strong);
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.04em;
+  }
+
+  @media (max-width:640px){
+    .dest-strip{grid-template-columns:repeat(2,1fr);}
+    .pass-meta{font-size:10px; gap:8px 18px;}
+  }
+</style>
+</head>
+<body class="theme-bc">
+
+<div class="pass-header">
+  <div class="pass-meta">
+    <span>PASAJERO <b>Grupo despedida</b></span>
+    <span>DESDE <b>Buenos Aires (EZE / AEP)</b></span>
+    <span>CLASE <b>Fiesta</b></span>
+    <span>ASIENTOS <b>6&ndash;8</b></span>
+    <span>FECHA <b>1ra quincena · Enero 2027</b></span>
+  </div>
+</div>
+
+<div class="hero">
+  <div>
+    <h1>Despedida<br><em id="destAccentWord">Brasileña</em></h1>
+    <p>Tres rutas de embarque posibles para la despedida del novio. Elegí el destino para ver el itinerario día por día, o saltá directo a la comparación final.</p>
+  </div>
+  <div class="stamp">Boarding pass · válido enero 2027</div>
+</div>
+
+<nav class="tabbar" role="tablist" aria-label="Elegir destino">
+  <button class="tag-btn active" data-tab="bc">🌴 Camboriú</button>
+  <button class="tag-btn" data-tab="rio">🏖️ Río de Janeiro</button>
+  <button class="tag-btn" data-tab="floripa">🏝️ Florianópolis</button>
+  <button class="tag-btn" data-tab="compare">📋 Comparar todo</button>
+</nav>
+
+<!-- ================= CAMBORIÚ ================= -->
+<section class="panel active" id="panel-bc">
+  <div class="dest-strip">
+    <div><span class="label">Vuelo desde BsAs</span><span class="value">~2&ndash;3h · escala frecuente en GRU</span></div>
+    <div><span class="label">Base</span><span class="value">Barra Sul, Balneário Camboriú</span></div>
+    <div><span class="label">Actividad estrella</span><span class="value">Green Valley (#1 club del mundo, DJ Mag)</span></div>
+    <div><span class="label">Presupuesto est.</span><span class="value">USD 1.100&ndash;1.550 / persona</span></div>
+  </div>
+  <h2 class="section-title">6 noches en Balneário Camboriú</h2>
+  <p class="section-sub">Casa con pileta en Barra Sul · boat party · Green Valley · day-trip a Florianópolis</p>
+  <div class="day-grid">
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">01</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Vuelo BsAs → Navegantes (NVT)</p><p class="blurb">~2-3h. Repartir el kit de despedida (remera + accesorio) al llegar.</p></div></div>
+        <div class="stop"><span class="time">Mediodía</span><div><p class="name">Traslado a Balneário Camboriú</p><p class="blurb">20-25 min en auto/app, ~USD 15-20.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Check-in en la casa</p><p class="blurb">Casa con pileta en Barra Sul: primer chapuzón.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Cena y previa en Barra Sul</p><p class="blurb">Arranca el "librito de prendas" del novio.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">02</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop highlight"><span class="time">Mediodía</span><div><p class="name">🛥️ Boat party privado</p><p class="blurb">Lancha/catamarán con parada para nadar. La vaquita cubre bebida a bordo.</p></div></div>
+        <div class="stop"><span class="time">Tarde-noche</span><div><p class="name">Vuelta a la casa, siesta</p><p class="blurb">Cargar pilas para Green Valley.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">03</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Día</span><div><p class="name">Playa + descanso</p><p class="blurb">Guardar energía, hidratarse bien.</p></div></div>
+        <div class="stop highlight"><span class="time">Noche 23-24h</span><div><p class="name">🎉 Green Valley</p><p class="blurb">La vaquita cubre las entradas del novio. Coordinar transfer para la vuelta.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">04</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mediodía</span><div><p class="name">Asado y pileta en la casa</p><p class="blurb">Momento de prendas/juegos más relajado.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Noche liviana en Barra Sul</p><p class="blurb">Bares tranquilos, sin producción grande.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">05</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Todo el día</span><div><p class="name">Excursión a Florianópolis (Jurerê)</p><p class="blurb">1h-1h20 en auto. Beach clubs de día: P12, Café de la Musique.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Noche en Floripa o vuelta a BC</p><p class="blurb">Según el cansancio del grupo.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">06</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Compras / shopping BC</p><p class="blurb">Souvenirs para volver.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Última tarde de playa</p><p class="blurb">Aprovechar el sol final.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Cena de despedida</p><p class="blurb">Cierre del librito de prendas, brindis final.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">07</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Check-out y traslado a NVT</p><p class="blurb">Salir con margen, el tránsito se complica en enero.</p></div></div>
+        <div class="stop"><span class="time">Vuelo</span><div><p class="name">Navegantes → Buenos Aires</p><p class="blurb">Vuelta a casa.</p></div></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================= RÍO ================= -->
+<section class="panel" id="panel-rio">
+  <div class="dest-strip">
+    <div><span class="label">Vuelo desde BsAs</span><span class="value">~2h30 · bastante directo</span></div>
+    <div><span class="label">Base</span><span class="value">Ipanema / Leblon, Zona Sul</span></div>
+    <div><span class="label">Actividad estrella</span><span class="value">Parapente en São Conrado + noche en Lapa</span></div>
+    <div><span class="label">Presupuesto est.</span><span class="value">USD 1.200&ndash;1.700 / persona</span></div>
+  </div>
+  <h2 class="section-title">6 noches en Río de Janeiro</h2>
+  <p class="section-sub">Casa con pileta en Ipanema/Leblon · boat party por Guanabara · Lapa · Cristo Redentor</p>
+  <div class="day-grid">
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">01</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Vuelo BsAs → Río (GIG/SDU)</p><p class="blurb">~2h30. Repartir el kit de despedida al llegar.</p></div></div>
+        <div class="stop"><span class="time">Mediodía</span><div><p class="name">Traslado a Ipanema/Leblon</p><p class="blurb">Desde GIG 40-50 min, desde SDU 15-20 min.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Check-in en la casa</p><p class="blurb">Con pileta, en Ipanema o Leblon: seguridad + playa + noche.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Cena y previa en Ipanema</p><p class="blurb">Arranca el "librito de prendas" en un boteco carioca.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">02</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop highlight"><span class="time">Mediodía</span><div><p class="name">🛥️ Boat party · Bahía de Guanabara</p><p class="blurb">Sale de Marina da Glória o Ipanema. Vaquita cubre bebida a bordo.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Descanso en la casa</p><p class="blurb">Siesta y ducha antes de salir.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Discoteca en Zona Sul/Barra</p><p class="blurb">Copacabana o Barra da Tijuca (Vitrinni, Zero Zero).</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">03</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Pan de Azúcar</p><p class="blurb">Subir en teleférico, foto grupal.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Playa Ipanema/Leblon</p><p class="blurb">Descanso antes de la noche fuerte.</p></div></div>
+        <div class="stop highlight"><span class="time">Noche 22-23h</span><div><p class="name">🎉 Noche en Lapa</p><p class="blurb">Rio Scenarium / Fosfobox / street party. Ojo con las pertenencias.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">04</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Parapente en São Conrado (opcional)</p><p class="blurb">Vuelo con vista a toda la Zona Sur, aterriza en la playa.</p></div></div>
+        <div class="stop"><span class="time">Mediodía</span><div><p class="name">Asado y pileta en la casa</p><p class="blurb">Momento de prendas/juegos más relajado.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Noche liviana en Leblon</p><p class="blurb">Algún boteco tranquilo.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">05</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Cristo Redentor</p><p class="blurb">Comprar entrada online con horario para evitar colas.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Baixo Gávea</p><p class="blurb">Bares al aire libre, previa clásica de los cariocas.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Noche en Barra da Tijuca</p><p class="blurb">Las discotecas más "top" de la ciudad.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">06</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Compras</p><p class="blurb">Feira Hippie de Ipanema (si es domingo) o shopping.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Última tarde de playa</p><p class="blurb">Aprovechar el último sol.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Cena de despedida</p><p class="blurb">Cierre del librito de prendas, brindis final.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">07</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Check-out y traslado al aeropuerto</p><p class="blurb">Salir con margen por el tránsito de Río.</p></div></div>
+        <div class="stop"><span class="time">Vuelo</span><div><p class="name">Río → Buenos Aires</p><p class="blurb">Vuelta a casa.</p></div></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================= FLORIANÓPOLIS ================= -->
+<section class="panel" id="panel-floripa">
+  <div class="dest-strip">
+    <div><span class="label">Vuelo desde BsAs</span><span class="value">~2h · directo</span></div>
+    <div><span class="label">Base</span><span class="value">Jurerê Internacional / Lagoa da Conceição</span></div>
+    <div><span class="label">Actividad estrella</span><span class="value">Boat party + Ilha do Campeche</span></div>
+    <div><span class="label">Presupuesto est.</span><span class="value">USD 1.050&ndash;1.500 / persona</span></div>
+  </div>
+  <h2 class="section-title">6 noches en Florianópolis</h2>
+  <p class="section-sub">Casa con pileta en Jurerê · boat party · beach clubs de día · Praia Mole · Ilha do Campeche</p>
+  <div class="day-grid">
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">01</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Vuelo BsAs → Florianópolis (FLN)</p><p class="blurb">~2h, directo. Repartir el kit de despedida al llegar.</p></div></div>
+        <div class="stop"><span class="time">Mediodía</span><div><p class="name">Traslado a Jurerê / Lagoa</p><p class="blurb">25-35 min en auto/app.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Check-in en la casa</p><p class="blurb">Jurerê es la zona más "top"; Lagoa es más bohemia/joven.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Cena y previa</p><p class="blurb">Arranca el "librito de prendas" del novio.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">02</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop highlight"><span class="time">Mediodía</span><div><p class="name">🛥️ Boat party privado</p><p class="blurb">Recorrido por la Baía Norte con parada para nadar. Vaquita cubre bebida.</p></div></div>
+        <div class="stop"><span class="time">Tarde</span><div><p class="name">Descanso en la casa</p><p class="blurb">Siesta antes de la noche fuerte.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">03</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mediodía-tarde</span><div><p class="name">P12 / Café de la Musique (Jurerê)</p><p class="blurb">Beach club de día con DJ, mejor perfil de público 25-30.</p></div></div>
+        <div class="stop highlight"><span class="time">Noche</span><div><p class="name">🎉 Noche en Jurerê</p><p class="blurb">La zona con mejor ambiente joven de la isla.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">04</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mediodía</span><div><p class="name">Asado y pileta en la casa</p><p class="blurb">Momento de prendas/juegos más relajado.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Noche en Lagoa da Conceição</p><p class="blurb">Bares con vista a la laguna, ambiente más under.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">05</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana-tarde</span><div><p class="name">Praia Mole + dunas de Joaquina</p><p class="blurb">Cuna del surf en Floripa, buggys/quadriciclos en las dunas.</p></div></div>
+        <div class="stop"><span class="time">Tarde-noche</span><div><p class="name">Praia Mole al atardecer</p><p class="blurb">Mejor movida de público joven/internacional de la isla.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">06</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana-mediodía</span><div><p class="name">Excursión a Ilha do Campeche</p><p class="blurb">Isla desierta con snorkel, se llega en lancha desde Praia da Armação.</p></div></div>
+        <div class="stop"><span class="time">Noche</span><div><p class="name">Cena de despedida</p><p class="blurb">Cierre del librito de prendas, brindis final.</p></div></div>
+      </div>
+    </article>
+
+    <article class="ticket"><div class="ticket-stub"><span class="notch top"></span><span class="lbl">Día</span><span class="num">07</span><span class="notch bottom"></span></div>
+      <div class="ticket-body">
+        <div class="stop"><span class="time">Mañana</span><div><p class="name">Check-out y traslado al aeropuerto</p><p class="blurb">Salir con margen, en enero se complica el tránsito de la isla.</p></div></div>
+        <div class="stop"><span class="time">Vuelo</span><div><p class="name">FLN → Buenos Aires</p><p class="blurb">Vuelta a casa.</p></div></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ================= COMPARACIÓN ================= -->
+<section class="panel" id="panel-compare">
+  <h2 class="section-title">Manifiesto de comparación</h2>
+  <p class="section-sub">Las tres rutas, lado a lado, para la decisión final del grupo</p>
+
+  <table class="manifest">
+    <thead>
+      <tr>
+        <th>Destino</th>
+        <th>Vuelo desde BsAs</th>
+        <th>Fiesta</th>
+        <th>Seguridad</th>
+        <th>Playas</th>
+        <th>Precio est.</th>
+        <th>Perfil ideal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="row-bc">
+        <td>Camboriú</td>
+        <td>~2-3h, escala frecuente en San Pablo</td>
+        <td>La más potente: Green Valley, top mundial</td>
+        <td>La más tranquila de las tres</td>
+        <td>Urbanas, buenas pero no top</td>
+        <td>USD 1.100&ndash;1.550</td>
+        <td>Fiesta como prioridad absoluta</td>
+      </tr>
+      <tr class="row-rio">
+        <td>Río de Janeiro</td>
+        <td>~2h30, bastante directo</td>
+        <td>Variada pero más dispersa (Lapa, Barra)</td>
+        <td>Requiere más cuidado de noche</td>
+        <td>De las más icónicas del mundo</td>
+        <td>USD 1.200&ndash;1.700</td>
+        <td>Íconos + noche variada, tolera más "calle"</td>
+      </tr>
+      <tr class="row-floripa">
+        <td>Florianópolis</td>
+        <td>~2h, directo</td>
+        <td>Buena, más "beach club" que club techno</td>
+        <td>Tranquila, similar a Camboriú</td>
+        <td>Las más lindas de las tres</td>
+        <td>USD 1.050&ndash;1.500</td>
+        <td>Balance entre playa top y fiesta sin bullicio de ciudad grande</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="final-call">
+    <div class="stamp-box">Final<br>Boarding<br>Call</div>
+    <p><strong>Balneário Camboriú</strong> es la recomendación para esta despedida específica: grupo de 6-8, fiesta ante todo, presupuesto medio. Green Valley es difícil de igualar, y el destino es el más manejable en logística y seguridad para un grupo grande de argentinos jóvenes. Río gana si el grupo quiere íconos culturales de peso; Floripa gana si priorizan playas de postal por sobre la intensidad del club.</p>
+  </div>
+</section>
+
+<footer>
+  Despedida de soltero · Enero 2027 · Precios y tarifas estimados a agosto 2026, sujetos a variación · Confirmar entradas y alojamiento con anticipación
+</footer>
+
+<script>
+  const buttons = document.querySelectorAll('.tag-btn');
+  const panels = document.querySelectorAll('.panel');
+  const accentWord = document.getElementById('destAccentWord');
+  const bodyEl = document.body;
+  const themeMap = {
+    bc: {word:'Camboriú', accent:'--lime', theme:'theme-bc'},
+    rio: {word:'Carioca', accent:'--pink', theme:'theme-rio'},
+    floripa: {word:'Isleña', accent:'--cyan', theme:'theme-floripa'},
+    compare: {word:'Brasileña', accent:'--orange', theme:'theme-compare'}
+  };
+  buttons.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const tab = btn.dataset.tab;
+      buttons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      panels.forEach(p=>p.classList.remove('active'));
+      document.getElementById('panel-'+tab).classList.add('active');
+      const cfg = themeMap[tab];
+      accentWord.textContent = cfg.word;
+      document.documentElement.style.setProperty('--accent', 'var('+cfg.accent+')');
+    });
+  });
+</script>
+
+</body>
+</html>
